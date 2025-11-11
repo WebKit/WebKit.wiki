@@ -6,26 +6,26 @@ See also [guidelines for Safer C++](Safer-CPP-Guidelines).
 
 The point of using Strictly Safe Swift is that the compiler proves all your code is safe against memory safety errors. You don't need to think about it. Go and have a nice day instead.
 
-## If you need to write `unsafe`
+## If you need to write `unsafe` or `@safe`
 
-We are aiming to have a Swift codebase entirely free of `unsafe`. Our goal is to use Swift as the programming environment which verifies safety without exception. This is still work-in-progress.
+We are aiming to have a Swift codebase entirely free of `unsafe` and `@safe`. Our goal is to use Swift as the programming environment which verifies safety without exception. This is still work-in-progress.
 
-If you find you need to write `unsafe`, do this:
+If you find you need to write `unsafe` or `@safe`, do this:
 
-1. Avoid using `unsafe` at all. You may be able to:
+1. Avoid using `unsafe` or `@safe` at all. You may be able to:
    * Restructure the code.
    * Use the Swift type system to prove truths at compile time (see the "use rich type system features" section below.)
    * Use an existing type which encapsulates the unsafety and already exposes a safe API for you to use.
    * [Annotate the C++ type such that its lifetime and bounds are understood by Swift](https://www.swift.org/documentation/cxx-interop/safe-interop/).
-2. If you find the `unsafe` is still necessary,
-   * Identify what abstraction is missing from the Swift standard library (or some other dependency) which would have allowed the `unsafe` to be avoided.
+2. If you find the `unsafe` or `@safe` is still necessary,
+   * Identify what abstraction is missing from the Swift standard library (or some other dependency) which would have allowed the `unsafe`    or `@safe` to be avoided.
    * File a bug to ask for that improvement.
    * Attempt to locally build an abstraction which guarantees runtime safety, even if internally it includes unsafety.
    * Add a comment explaining the safety and referencing the radar you filed. Such comments should explain the safety invariants and reasoning which guarantee that they are true. These comments should not require global knowledge of the subsystem but should be auditable with reference just to obvious local truths.
 
 Reviewers of unsafe code should:
 
-* Reject `unsafe` code without comments expaining the safety.
+* Reject unsafe code without comments explaining the safety.
 * Fully understand the safety invariants which need to be upheld, and why they are always upheld.
 * Reject the code if it requires anything beyond local reasoning. (That is, you can become confident it's safe without having to read code beyond the function or data type you're reviewing).
 * Ensure that the author has followed the steps above.
