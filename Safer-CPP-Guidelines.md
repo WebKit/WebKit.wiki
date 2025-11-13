@@ -54,20 +54,15 @@ There is no benefit (performance or otherwise) to initializing local variables u
 
 **Right:**
 ```cpp
-Ref bar = foo.bar();
-if (RefPtr document = ownerDocument())
-    document->foo();
+Ref bar = foo.bar(); // bar() returns a T&.
 ```
 
 **Wrong:**
 ```cpp
-Ref bar = foo.protectedBar();
-
-// Calling protectedOwnerDocument() here is redundant, calling ownerDocument()
-// is sufficient. protectedFoo() functions are only useful to avoid local
+// Calling protectedBar() here is redundant, calling bar()
+// is sufficient. protected*() functions are only useful to avoid local
 // smart pointer variables.
-if (RefPtr document = protectedOwnerDocument())
-    document->foo();
+Ref bar = foo.protectedBar(); // protectedBar() returns a Ref<T>.
 ```
 
 ### When passing an object to non-trivial function, hold a smart pointer to this object on the stack
