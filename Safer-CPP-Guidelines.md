@@ -29,9 +29,6 @@ if (RefPtr element = m_element) { // Even if m_element is already a RefPtr.
     // to avoid local variables.
     element->checkedFocusContoller().didFocus();
 }
-
-if (RefPtr document = ownerDocument())
-    document->foo();
 ```
 
 **Wrong:**
@@ -43,6 +40,28 @@ if (m_element) {
         renderer->didFocus();
     m_element->focusContoller().didFocus();
 }
+```
+
+**Exception:**
+
+See [data members that never get reassigned and are marked as const](#mark-data-members-that-are-smart-pointers-as-const-if-they-never-get-reassigned).
+
+### Do not call "protected" getters to initialize local variables
+
+**Reasoning:**
+
+There is no benefit (performance or otherwise) to initializing local variables using "protected" getters. However, it would result in more verbose code since "protected" getters have longer names. For this reason, our coding style recommends initializing variables using non-protected getters. The purpose of "protected" getters is to avoid local variables, so we can chain function calls.
+
+**Right:**
+```cpp
+Ref bar = foo.bar();
+if (RefPtr document = ownerDocument())
+    document->foo();
+```
+
+**Wrong:**
+```cpp
+Ref bar = foo.protectedBar();
 
 // Calling protectedOwnerDocument() here is redundant, calling ownerDocument()
 // is sufficient. protectedFoo() functions are only useful to avoid local
@@ -50,10 +69,6 @@ if (m_element) {
 if (RefPtr document = protectedOwnerDocument())
     document->foo();
 ```
-
-**Exception:**
-
-See [data members that never get reassigned and are marked as const](#mark-data-members-that-are-smart-pointers-as-const-if-they-never-get-reassigned).
 
 ### When passing an object to non-trivial function, hold a smart pointer to this object on the stack
 
