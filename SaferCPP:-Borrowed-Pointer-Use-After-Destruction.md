@@ -196,7 +196,7 @@ Swift and Rust prevent borrowed pointer use after destruction through a system c
 
 Unfortunately, exclusive access is not possible in C++ — or, rather, it is totally possible, and Sean Baxter [implemented it](https://cppcast.com/safe-borrow-checked-cpp/), but the C++ Standards Committee rejected [his proposal](https://safecpp.org/draft.html), and also passed a [resolution](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3466r0.pdf) saying that no similar proposals may be considered. And since tracking exclusive access requires substantial syntax-level changes, WebKit SaferCPP cannot add it on the side through static analysis.
 
-So, how do we prevent borrowed pointer use after destruction in C++ and Swift-C++, without the help of exclusive access?
+So, how do we prevent borrowed pointer use after destruction without the help of exclusive access?
 
 ## Proposed Solution: Exclusive Destruction
 
