@@ -1,5 +1,3 @@
-# SaferCPP: Borrowed Pointer Use After Destruction
-
 ## Destruction
 
 We say that a program **destroys** T when the program invalidates the storage for T. 
