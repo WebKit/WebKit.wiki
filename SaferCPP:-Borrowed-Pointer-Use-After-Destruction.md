@@ -314,7 +314,7 @@ std::span span = owner->vector().span();
 owner->vector().clear(); // Oops! 'span' can point to destroyed objects
 ```
 
-Now static analysis must also identify uses of _values that are marked `[[clang::lifetimebound]]` to_ `_T_`. 
+Now static analysis must also identify uses of _values that are marked `[[clang::lifetimebound]]` to `T`_. 
 
 Some examples of values that are marked `[[clang::lifetimebound]]` to `T`:
 
@@ -330,7 +330,7 @@ U& u = getU(t); // 'u' is marked lifetimebound to t
 
 Crucially, we are *not* asking static analysis to mimic the control flow or data flow analysis performed by  `-`[`Wdangling`](https://clang.llvm.org/docs/DiagnosticsReference.html#wdangling) and [`-Wexperimental-lifetime-safety`](https://github.com/llvm/llvm-project/commit/3076794e924f). We are *only* asking static analysis to observe when a return value declares that it carries the `[[clang::lifetimebound]]` attribute.
 
-In a non-trivial scope, if a _value U is marked `[[clang::lifetimebound]]` to_ `_T_`:
+In a non-trivial scope, if a _value U is marked `[[clang::lifetimebound]]` to `T`_:
 
 * If `T` conforms to a smart pointer protocol, static analysis must require an overlooking smart pointer for `T`. This rules out destruction of `U`.
 * If a borrow `B`  is marked `[[clang::lifetimebound]]` to `U` and `U` conforms to `CanMakeBorrowScope`, static analysis must require an overlooking `BorrowScope<U>`. This rules out destruction of `B`.
