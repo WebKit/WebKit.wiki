@@ -225,6 +225,22 @@ doAsyncWork([this, weakThis = WeakPtr { *this }] {
 });
 ```
 
+### Do not hide smart pointers behind `auto`
+
+**Reasoning:**
+
+Always use explicit smart pointer types (RefPtr, Ref, WeakPtr, CheckedPtr) instead of `auto` when declaring smart pointer variables. This makes pointer semantics and lifetime management immediately visible.
+
+**Right:**
+```cpp
+RefPtr foo = functionThatReturnsProtectedFoo();
+```
+
+**Wrong:**
+```cpp
+auto foo = functionThatReturnsProtectedFoo(); // auto is a RefPtr but it is not obvious.
+```
+
 ### Annotate `NOESCAPE` when a function uses a lambda synchronously
 
 **Reasoning:**
