@@ -20,14 +20,11 @@ Note that it is important for the smart pointer to be a stack variable. Calling 
 ```cpp
 if (RefPtr element = m_element) { // Even if m_element is already a RefPtr.
     element->focus();
-    // Use protectedFoo() functions that return a Ref / RefPtr
+    // Use protect(foo()) functions that return a Ref / RefPtr / CheckedRef / CheckedPtr
     // to avoid local variables.
-    element->protectedDocument()->didFocus();
+    protect(element->document())->didFocus();
     if (CheckedPtr renderer = element->renderer())
         renderer->didFocus();
-    // Use checkedFoo() functions that return a CheckedRef / CheckedPtr
-    // to avoid local variables.
-    element->checkedFocusContoller().didFocus();
 }
 ```
 
@@ -38,7 +35,6 @@ if (m_element) {
     m_element->document()->didFocus();
     if (auto* renderer = m_element->renderer())
         renderer->didFocus();
-    m_element->focusContoller().didFocus();
 }
 ```
 
@@ -46,11 +42,11 @@ if (m_element) {
 
 See [data members that never get reassigned and are marked as const](#mark-data-members-that-are-smart-pointers-as-const-if-they-never-get-reassigned).
 
-### Do not call "protected" getters to initialize local variables
+### Do not call "protect()" free function to initialize local variables
 
 **Reasoning:**
 
-There is no benefit (performance or otherwise) to initializing local variables using "protected" getters. However, it would result in more verbose code since "protected" getters have longer names. For this reason, our coding style recommends initializing variables using non-protected getters. The purpose of "protected" getters is to avoid local variables, so we can chain function calls.
+There is no benefit (performance or otherwise) to initializing local variables using the `protect()` function. However, it would result in more verbose code due to the extra `protect()` call. For this reason, our coding style recommends initializing variables using usual getters, without `protect()`. The purpose of the `protect()` function is to avoid local variables, so we can chain function calls.
 
 **Right:**
 ```cpp
@@ -59,10 +55,11 @@ Ref bar = foo.bar(); // bar() returns a T&.
 
 **Wrong:**
 ```cpp
-// Calling protectedBar() here is redundant, calling bar()
-// is sufficient. protected*() functions are only useful to avoid local
+// Calling protect() here is redundant, calling bar()
+// is sufficient. The protect() function is only useful to avoid local
 // smart pointer variables.
-Ref bar = foo.protectedBar(); // protectedBar() returns a Ref<T>.
+Ref bar = protect(foo.bar());
+auto bar = protect(foo.bar());
 ```
 
 ### When passing an object to non-trivial function, hold a smart pointer to this object on the stack
@@ -73,12 +70,14 @@ This makes sure that the object passed to the function cannot be used-after-free
 
 Similarly, we should be using `RetainPtr` for Objective C objects, `OSObjectPtr` for Darwin OS objects, `GRefPtr` for various GLib types, and `CachedResourceHandle` for `CachedResource` objects.
 
+You are encouraged to call the `protect()` function to protect the object you're passing as argument to a function, if you don't already have a local variable.
+
 **Right:**
 ```cpp
 Ref element = task.element();
 adjustDirectionality(element);
-// Use protectedFoo() / checkedFoo() functions to avoid local variables.
-registerWithDocument(element->protectedDocument());
+// Use the protect() function to avoid local variables.
+registerWithDocument(protect(element->document()));
 ```
 
 **Wrong:**
@@ -146,7 +145,7 @@ public:
 
     void doStuff()
     {
-        // No need to use `Ref { m_bar }` or `protectedBar()` since `m_bar` is `const`.
+        // No need to use `protect(m_bar)` since `m_bar` is `const`.
         m_bar->doStuff();
     }
 
@@ -154,7 +153,7 @@ public:
     {
         if (!m_lazyBar)
             lazyInitialize(m_lazyBar, Bar::create()); // Lazy initialization.
-        // No need to use `Ref { m_bar }` or `protectedBar()` since `m_lazyBar` is `const`.
+        // No need to use `protect(m_lazyBar)` since `m_lazyBar` is `const`.
         m_lazyBar->doMoreStuff();
     }
 
@@ -174,7 +173,7 @@ public:
 
     void doStuff()
     {
-        // Should use `Ref { m_bar }` or `protectedBar()` if `m_bar` gets reassigned.
+        // Should use `protect(m_bar)` if `m_bar` gets reassigned.
         // Otherwise, mark `m_bar` as `const`.
         m_bar->doStuff();
     }
