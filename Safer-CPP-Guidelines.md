@@ -16,6 +16,8 @@ Similarly, we should be using `RetainPtr` for Objective C objects, `OSObjectPtr`
 
 Note that it is important for the smart pointer to be a stack variable. Calling a function on a data member that has a smart pointer type is not truly safe, because this data member could get reassigned while the function is running.
 
+You are encouraged to call the `protect()` function to protect the object you're calling a non-trivial function on, if it is not already stored in a local variable.
+
 **Right:**
 ```cpp
 if (RefPtr element = m_element) { // Even if m_element is already a RefPtr.
