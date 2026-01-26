@@ -226,6 +226,15 @@ doAsyncWork([this, weakThis = WeakPtr { *this }] {
 });
 ```
 
+### Leverage the `protect()` free function to protect objects without requiring a local variable.
+
+**Reasoning:**
+
+The `protect()` free function takes in any type of pointer / smart pointer / reference to an object and returns a protected version that you can call non-trivial function on or that you can pass as argument to a non-trivial function. If the object passed in argument supports ref-counting, `protect()` will return a `RefPtr` or a `Ref` depending on whether or not the argument is nullable or not. If the input object doesn't support ref-counting but supports `CanMakeCheckedPtr`, `protect()` will return a `CheckedPtr` or a `CheckedRef` depending on the nullability of the input.
+
+One benefit of `protect()` is that you don't need to look up a given getter to see what type it returns. You can simply call `protect()` on whatever type is returned by that getter in order to silence a Safer CPP warning.
+
+
 ### Do not hide smart pointers behind `auto`
 
 **Reasoning:**
