@@ -93,7 +93,7 @@ The title makes it all the way into the data member with a reference count of 1;
 
 Note the use of `WTF::move` instead of `std::move`. The WTF version adds a couple of compile time checks to catch common errors, and should be used throughout the WebKit project in place of `std::move`.
 
-The that `RefPtr` does not need an explicit template parameter when initialized by assignment. The template parameter is deduced based on the pointer's type.
+Note that `RefPtr` does not need an explicit template parameter when initialized by assignment. The template parameter is deduced based on the pointer's type.
 
 # Ref
 Ref is like RefPtr, except that it acts like a reference rather than a pointer; it doesn’t have a null value.
