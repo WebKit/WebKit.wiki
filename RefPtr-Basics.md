@@ -60,7 +60,7 @@ Functions that take ownership of reference counted arguments can lead to referen
 ```
 // example, not preferred style
 
-RefPtr<Title> untitledTitle = titleFactory().createUniqueUntitledTitle();
+RefPtr untitledTitle = titleFactory().createUniqueUntitledTitle();
 
 document.setTitle(untitledTitle);
 ```
@@ -84,7 +84,7 @@ void Document::setTitle(RefPtr<Title>&& title)
 
 …
 
-RefPtr<Title> untitledTitle = titleFactory().createUniqueUntitledTitle();
+RefPtr untitledTitle = titleFactory().createUniqueUntitledTitle();
 
 document.setTitle(WTF::move(untitledTitle));
 ```
@@ -92,6 +92,8 @@ document.setTitle(WTF::move(untitledTitle));
 The title makes it all the way into the data member with a reference count of 1; it’s never incremented or decremented.
 
 Note the use of `WTF::move` instead of `std::move`. The WTF version adds a couple of compile time checks to catch common errors, and should be used throughout the WebKit project in place of `std::move`.
+
+The that `RefPtr` does not need an explicit template parameter when initialized by assignment. The template parameter is deduced based on the pointer's type.
 
 # Ref
 Ref is like RefPtr, except that it acts like a reference rather than a pointer; it doesn’t have a null value.
@@ -103,7 +105,7 @@ Ref works particularly well with return values; it’s often straightforward to 
 
 Ref<Title> TitleFactory::createUniqueUntitledTitle()
 {
-    return createTitle("untitled " + m_nextAvailableUntitledNumber++);
+    return createTitle(makeString("untitled ", m_nextAvailableUntitledNumber++));
 }
 ```
 
@@ -122,8 +124,8 @@ printNodeNonNull(stderr, ref);
 Many operations can be done on a RefPtr directly, without resorting to an explicit `.get()` or `.ptr()` call.
 
 ```
-Ref<Node> a = createSpecialNode();
-RefPtr<Node> b = findNode();
+Ref a = createSpecialNode(); // Ref<Node>
+RefPtr b = findNode(); // RefPtr<Node>
 Node* c = getOrdinaryNode();
 
 // the * operator
@@ -148,26 +150,11 @@ if (b != c)
     log("not equal");
 
 // some type casts
-RefPtr<DerivedNode> d = static_pointer_cast<DerivedNode>(d);
-```
-
-Normally, RefPtr enforces a simple rule; it always balances ref and deref calls, guaranteeing a programmer can’t miss a deref. But in the case where we start with a raw pointer, already have a reference count, and want to transfer ownership the `adoptRef` function should be used.
-
-```
-// warning, requires a pointer that already has a ref
-RefPtr<Node> node = adoptRef(rawNodePointer);
-```
-
-In the rare case where we have a need to transfer from a RefPtr to a raw pointer without changing the reference count, use the leakRef function.
-
-```
-// warning, results in a pointer that must get an explicit deref
-RefPtr<Node> node = createSpecialNode();
-Node* rawNodePointer = node.leakRef();
+RefPtr d = static_pointer_cast<DerivedNode>(d);
 ```
 
 # RefPtr and New Objects
-New objects of classes that make use of the RefCounted class template are created with a reference count of 1. The best programming idiom to use is to put such objects right into a Ref to make it impossible to forget to deref the object when done with it. This means that anyone calling new on such an object should immediately call adoptRef. In WebKit we use functions named create instead of direct calls to new for these classes.
+New objects of classes that make use of the RefCounted class template are created with a reference count of 1. The best programming idiom to use is to put such objects right into a Ref to make it impossible to forget to deref the object when done with it. This means that anyone calling new on such an object should immediately call `adoptRef`. `adoptRef` produces a Ref or RefPtr without increasing the refcount. In WebKit we use functions named `create` instead of direct calls to `new` for these classes.
 
 ```
 // preferred style
@@ -177,7 +164,7 @@ Ref<Node> Node::create()
     return adoptRef(*new Node);
 }
 
-Ref<Node> e = Node::create();
+Ref node = Node::create();
 ```
 
 Because of the way adoptRef is implemented, this is an efficient idiom. The object starts with a reference count of 1 and no code is generated to examine or modify the reference count.
@@ -187,16 +174,67 @@ Because of the way adoptRef is implemented, this is an efficient idiom. The obje
 
 Ref<Node> createSpecialNode()
 {
-    Ref<Node> a = Node::create();
+    Ref a = Node::create();
     a->setCreated(true);
     return a;
 }
 
-Ref<Node> b = createSpecialNode();
+Ref b = createSpecialNode();
 ```
 The node object is put into a Ref by a call to adoptRef inside Node::create, then passes into a return value and is passed into b, all without touching the reference count.
 
 The RefCounted class implements a runtime check so we get an assertion failure if we create an object and call ref or deref without first calling adoptRef.
+
+# RefPtr and Function Calls
+
+A function call can have unintended side-effects that might delete an object that's in use by the caller or callee. A common example is firing an event, which executes arbitrary user-specified JavaScript, which can remove a Node from the DOM.
+
+We declare a RefPtr or Ref in local scope to ensure an object's lifetime across a function call. Inside a function call, we assume that any raw pointer function argument already has a RefPtr or Ref in the caller's scope.
+
+```
+// preferred style
+
+void fireEventOnANode(Document* document)
+{
+    Ref a = document->aNode(); // caller holds a RefPtr for 'document'
+    a->fireEvent(); // we hold a Ref for 'a'
+}
+
+```
+
+# WeakPtr
+
+Sometimes a RefPtr data member can create a reference cycle, resulting in a storage leak.
+
+```
+// example, unwanted storage leak
+
+class Document {
+    ...
+    RefPtr<Title> m_title;
+}
+
+class Title {
+    ...
+    RefPtr<Document> m_document; // reference cycle!
+}
+```
+
+`WeakPtr` is a smart pointer type that, instead of extending the lifetime of a pointer, becomes null automatically when the pointed-to object is deleted. Use `WeakPtr` to resolve reference cycles.
+
+```
+// example, storage leak fixed
+
+class Document {
+    ...
+    RefPtr<Title> m_title;
+}
+
+class Title {
+    ...
+    WeakPtr<Document> m_document;
+}
+```
 
 # Guidelines
 We’ve developed these guidelines for use of RefPtr and Ref in WebKit code.
@@ -223,8 +261,9 @@ New objects should be put into a Ref as soon as possible after creation to allow
 For RefCounted objects, the above should be done with the adoptRef function.
 Best idiom is to use a private constructor and a public create function that returns a Ref.
 ## Common mistakes
-Giving a function argument a type of Ref, RefPtr, Ref&&, or RefPtr&& when it should instead be a raw reference or raw pointer. A function that sometimes takes ownership can work just fine with a raw reference or raw pointer. The rvalue reference form is appropriate when passing ownership is the primary way the function is used and is the case that needs to be optimized. Not all setters need to take an rvalue reference.
-Forgetting to call WTF::move can result in unnecessary reference count churn.
+* Giving a function argument a type of Ref, RefPtr, Ref&&, or RefPtr&& when it should instead be a raw reference or raw pointer. A function that sometimes takes ownership can work just fine with a raw reference or raw pointer. The rvalue reference form is appropriate when passing ownership is the primary way the function is used and is the case that needs to be optimized. Not all setters need to take an rvalue reference.
+* Forgetting to call WTF::move can result in unnecessary reference count churn.
+* Calling WTF::move when returning a value can result in unnecessary reference count churn (by disabling the named return value optimization).
 
 # Improving This Document
 One or more of the following topics could be covered by this document.
