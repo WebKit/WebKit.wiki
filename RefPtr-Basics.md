@@ -105,7 +105,7 @@ Ref works particularly well with return values; it’s often straightforward to 
 
 Ref<Title> TitleFactory::createUniqueUntitledTitle()
 {
-    return createTitle(makeString("untitled ", m_nextAvailableUntitledNumber++));
+    return createTitle(makeString("untitled "_s, m_nextAvailableUntitledNumber++));
 }
 ```
 
