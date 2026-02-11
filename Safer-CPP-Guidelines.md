@@ -293,7 +293,7 @@ Locker locker { m_valueLock };
 m_value = 0;
 
 auto resource = makeUnique<Resource>();
-RunLoop::main().dispatch([resource = WTFMove(resource)] {
+RunLoop::main().dispatch([resource = WTF::move(resource)] {
     // Use resource.
 });
 ```
@@ -497,7 +497,7 @@ static const char* toString(EnumType value)
 }
 ```
 
-## Use `std::exchange()` instead of `WTFMove()` when the "moved-from" variable may get reused
+## Use `std::exchange()` instead of `WTF::move()` when the "moved-from" variable may get reused
 
 **Reasoning:**
 
@@ -511,7 +511,7 @@ if (RefPtr data = std::exchange(m_data, nullptr))
 
 **Wrong:**
 ```cpp
-if (RefPtr data = WTFMove(m_data))
+if (RefPtr data = WTF::move(m_data))
     data->detach();
 ```
 
@@ -677,7 +677,7 @@ Poor data encapsulation is a frequent source of bugs.
 class Parent {
 protected:
     const String& value() const { return m_value; }
-    void setValue(String&& value) { m_value = WTFMove(value); }
+    void setValue(String&& value) { m_value = WTF::move(value); }
 private:
     String m_value;
 };
@@ -706,13 +706,13 @@ class Child : public Parent {
 
 **Reasoning:**
 
-Many WebKit types require copying to be safely passed to another thread. In the past, we’ve sometimes determined that it was sufficient to `WTFMove()` some types in some cases. There is no longer any performance win associated with this so we should now do the safe thing and call `crossThreadCopy()` unconditionally.
+Many WebKit types require copying to be safely passed to another thread. In the past, we’ve sometimes determined that it was sufficient to `WTF::move()` some types in some cases. There is no longer any performance win associated with this so we should now do the safe thing and call `crossThreadCopy()` unconditionally.
 
 **Right:**
 ```cpp
 void MyClass::didReceiveData(String&& data)
 {
-    m_workQueue->dispatch([data = crossThreadCopy(WTFMove(data))] {
+    m_workQueue->dispatch([data = crossThreadCopy(WTF::move(data))] {
         // Do something.
     });
 }
@@ -722,7 +722,7 @@ void MyClass::didReceiveData(String&& data)
 ```cpp
 void MyClass::didReceiveData(String&& data)
 {
-    m_workQueue->dispatch([data = WTFMove(data)] {
+    m_workQueue->dispatch([data = WTF::move(data)] {
         // Do something.
     });
 }
