@@ -24,6 +24,8 @@ selectors = [ "..." ]
 
 # Requirements:
 requires = [ "..." ]
+requires-sdk = [ "..." ]
+requires-os = [ "..." ]
 ```
 
 The `<kind>` is one of the categories of SPI exceptions:
@@ -56,11 +58,33 @@ In some circumstances, temporary exceptions don't have a meaningful request asso
 
 ### Requirements
 
-An allowlist entry may have an optional `requires` list, which lists <wtf/Platform.h> conditions that must all be active for the allowed SPI to be considered. A condition can be inverted by prefixing it with `!`.
+Allowlist entries can be limited to certain build configurations. This makes it possible to gracefully clean up allowlist entries once they are no longer needed. There are three kinds of requirements:
 
-```toml
-requires = [ "ENABLE_FOO", "!ENABLE_BAR" ]
-```
+- `requires`: A list of <wtf/Platform.h> conditions that must all be active for the allowed SPI to be considered. A condition can be inverted by prefixing it with `!`.
+
+   ```toml
+   # Allowlist entry will only be considered when the build has ENABLE_FOO and not ENABLE_BAR.
+   requires = [ "ENABLE_FOO", "!ENABLE_BAR" ]
+   ```
+
+- `requires-sdk`: A list of predicates matching the active SDK version. The syntax of each predicate is `"<platform> <comparator> <version number>"`, for example `"iOS < 26.0"`.
+
+   ```toml
+   # Allowlist entry will only be considered when building against a SDK before iOS 26.0.
+   requires-sdk = [ "iOS < 26.0" ]
+   ```
+
+   SDK requirements are useful for tracking when new API are available in system frameworks. Supported comparators are {`<`, `<=`, `==`, `!=`, `>=`, `>`} though `<` and `<=` are usually the most useful.
+
+- `requires-os`: A list of predicates matching the OS version being deployed to. The syntax is the same as `requires-sdk`.
+
+   ```toml
+   # Allowlist entry will only be considered when build is targeting an iOS version prior to 26.0.
+   requires-os = [ "iOS < 26.0" ]
+   ```
+
+   OS requirements are useful for tracking SPI emitted into the build from system frameworks (due to inline functions, transparent Swift functions, etc.).
+
 
 ## Exhaustiveness
 
