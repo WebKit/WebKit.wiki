@@ -208,7 +208,7 @@ When using Concurrency, these guidelines should be followed:
 
 ### Best Practices
 
-TODO.
+- Always use opaque types (`some`) instead of boxed protocol types (`any`). See [Opaque and Boxed Protocol Types](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/opaquetypes/) for more details.
 
 ## Modules
 
