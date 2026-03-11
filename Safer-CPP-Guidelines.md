@@ -497,6 +497,69 @@ static const char* toString(EnumType value)
 }
 ```
 
+## Use `CStringView` for non-owning views of null-terminated UTF-8 strings
+
+**Reasoning:**
+
+When interfacing with C APIs (such as GLib or GStreamer), you often receive `const char*` pointers that are UTF-8 encoded and null-terminated. Using raw `const char*` does not convey encoding information and makes it easy to mix encodings at compile time. Additionally, wrapping a null-terminated C string into a `std::span` loses the null terminator, which can lead to out-of-bounds reads if downstream code relies on it being there.
+
+`CStringView` solves this by providing a lightweight, non-owning, stack-only view that guarantees null termination and uses `char8_t` to enforce UTF-8 encoding at compile time. It exposes both a `span()` (without null terminator) and a `spanIncludingNullTerminator()` for when the null terminator must be preserved.
+
+`CStringView` deliberately does not include string operations like `startsWith`, `contains`, or `find` as member functions. Those operations do not depend on null termination and are provided as free functions in [`StringCommon.h`](https://github.com/WebKit/WebKit/blob/main/Source/WTF/wtf/text/StringCommon.h) and [`StdLibExtras.h`](https://github.com/WebKit/WebKit/blob/main/Source/WTF/wtf/StdLibExtras.h), working on any span.
+
+Note that the `unsafeFromUTF8` factory method follows the WebKit convention of marking APIs that accept raw pointers without a known size as `unsafe`.
+
+**Right:**
+```cpp
+// Non-owning view of a C string from a C API:
+auto view = CStringView::unsafeFromUTF8(gst_structure_get_name(structure));
+if (startsWith(view.span(), "video/"_span))
+    handleVideo(view);
+
+// Converting to a WTF::String when needed:
+String name = view.span();
+
+// Safe construction from a span that includes the null terminator:
+auto view2 = CStringView::fromUTF8(spanIncludingNullTerminator);
+```
+
+**Wrong:**
+```cpp
+// Raw const char* with no encoding or null-termination safety:
+const char* name = gst_structure_get_name(structure);
+if (g_str_has_prefix(name, "video/"))
+    handleVideo(name);
+```
+
+## Use `GMallocString` for owning GLib-allocated strings
+
+**Reasoning:**
+
+Many GLib and GStreamer APIs return newly allocated strings that must be freed with `g_free()`. Previously, `GUniquePtr<char>` was used for this, but it is just a raw pointer wrapper with no string-specific functionality — no comparisons, no length, no easy conversion to WebKit string types.
+
+`GMallocString` wraps an owned, `g_malloc`-allocated, null-terminated UTF-8 string. It adopts the allocation without copying, provides the same `span()`, `utf8()`, and `lengthInBytes()` interface as `CStringView`, and frees the memory with `g_free()` when it goes out of scope. It is move-only, which correctly models exclusive ownership.
+
+**Right:**
+```cpp
+// Adopt a string returned by a GLib API:
+auto uri = GMallocString::unsafeAdoptFromUTF8(g_file_get_uri(file));
+if (contains(uri.span(), "http"_span))
+    handleRemote(uri.toCStringView());
+
+// Adopt from a GUniquePtr<char>:
+GUniquePtr<char> path(g_file_get_path(file));
+auto ownedPath = GMallocString::unsafeAdoptFromUTF8(WTF::move(path));
+```
+
+**Wrong:**
+```cpp
+// GUniquePtr<char> with manual strlen and no string operations:
+GUniquePtr<char> uri(g_file_get_uri(file));
+if (strstr(uri.get(), "http"))
+    handleRemote(uri.get());
+```
+
+
 ## Use `std::exchange()` instead of `WTF::move()` when the "moved-from" variable may get reused
 
 **Reasoning:**
