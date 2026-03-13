@@ -1,5 +1,7 @@
 # A Swift guide
 
+_This is currently an unofficial draft version of the guide_
+
 ## Table of Contents
 
 * [Overview](#overview)
@@ -161,11 +163,11 @@ Swift supports access level modifiers on both imports and symbol declarations.
 
 Details of how to use access-level modifiers on import declarations can be found on the Swift Evolution proposal [SE-0409](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0409-access-level-on-imports.md). 
 
-All imports in Swift should have an access level specified on them. This is not currently enforced by the compiler, but will be in the future.
+All imports in Swift should have an access level specified on them unless they are `internal` (the default level).
 
-The current default access level on import declarations is `public`. As with access level modifiers in general, the most restrictive level should be used wherever possible. This is usually `private` or `internal`. In the future, the default access level on import declarations will be `internal`.
+The current default access level on import declarations is `internal`. As with access level modifiers in general, the most restrictive level should be used wherever possible. This is usually `private` or `internal`.
 
-Note that adding new `public` imports in the public WebKit frameworks **must** always be avoided, unless new API is intentionally being added that depends on the imported module.
+Note that adding new `public` imports in the public WebKit frameworks **must** always be avoided, unless new API is intentionally being added that depends on the imported module or the module already is publicly imported in WebKit.
 
 To access Swift SPI from a different framework or module, the `@_spi()` modifier must be used:
 
@@ -188,6 +190,8 @@ The `public` and `open` access modifiers **must** always be avoided, except in t
 
 _All_ `public` and `open` symbols must have proper documentation comments written for them, and proper availability annotations applied. This is enforced by the `swift-format` rule `AllPublicDeclarationsHaveDocumentation`.
 
+Since `internal` is the default, it does not have to be specified.
+
 ### Concurrency
 
 Swift in WebKit uses strict concurrency, and a default isolation mode of `nonisolated`.
@@ -208,7 +212,16 @@ When using Concurrency, these guidelines should be followed:
 
 ### Best Practices
 
+- Follow Swift conventions and write idiomatic Swift as much as possible. Like Objective-C, different languages have different conventions and best practices that should be followed. Some basic conventions can be found [here](https://www.swift.org/documentation/api-design-guidelines/#conventions)
+
 - Always use opaque types (`some`) instead of boxed protocol types (`any`). See [Opaque and Boxed Protocol Types](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/opaquetypes/) for more details.
+
+- When using Swift from Swift, use pure Swift types, and prefer [structs by default](https://developer.apple.com/documentation/swift/choosing-between-structures-and-classes).
+
+- Do not use `if #available() { … }` or `@available` in order to access new API.
+    - These language features are for checking OS version at runtime, for software that can run on multiple OS versions. But WebKit is always building for a specific OS version, so this adds a runtime check where a static check would suffice.
+    - Prefer `<wtf/Platform.h>` flags: `#if ENABLE_MY_FEATURE ... #endif`
+    - Avoid `canImport` unless you absolutely have to.
 
 ## Modules
 
@@ -281,6 +294,10 @@ Note that some private module maps use a combination of module map structure sty
 ## Style and Formatting
 
 Swift code in WebKit uses the standard `swift-format` tool for formatting and linting, including enabling all checks and rules. At any given time, there should be zero violations in the Source directory of WebKit.
+
+Additionally, the following style rules are recommended for consistency, but not enforced nor required:
+
+- Omit any keywords that are not necessary (for example, in most cases these are usually keywords such as `internal`, `nonisolated`, and `return`)
 
 The WebKit `check-webkit-style` script includes performing `swift-format`. To run `swift-format` directly, use
 
