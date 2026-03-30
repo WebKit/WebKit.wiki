@@ -210,6 +210,17 @@ int test(Borrow<Outer>& outer)
 }
 ```
 
+Using a borrow in a deleting scope:
+
+```cpp
+int test(Borrow<Outer>& outer, std::unique_ptr<X>& object)
+{
+    int* inner = outer->inner();
+    object = nullptr;
+    return *inner;
+}
+```
+
 ## Examples of How To Use `Borrow<T>`
 
 You can pass a refernece to a borrow:
