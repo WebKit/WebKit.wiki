@@ -168,7 +168,7 @@ int test(Outer& outer)
 }
 ```
 
-Dynamic checking is not needed in a NODELETE scope.
+`Borrow<T>` is not needed in a NODELETE scope.
 
 (We may need to update the definition of NODELETE. For example, we may want to include free() as a deleting operation.)
 
