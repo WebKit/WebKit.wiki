@@ -245,7 +245,7 @@ int test(Outer& outerArg)
 You can use the borrow() helper function:
 
 ```cpp
-int test(Outer& outerArg)
+int test(Outer& outer)
 {
     use(borrow(outer)->inner());
 }
