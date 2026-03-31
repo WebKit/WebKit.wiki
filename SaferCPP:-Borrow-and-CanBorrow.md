@@ -211,7 +211,7 @@ int test(Borrow<Outer>& outer)
 
 Assuming the above exceptions do not pertain, `Borrow<T>` is required. 
 
-Using a borrow directly across a deleting function call:
+Using a borrow directly across a deleting function call requires `Borrow<T>`:
 
 ```cpp
 int test(Borrow<Outer>& outer)
@@ -222,7 +222,7 @@ int test(Borrow<Outer>& outer)
 }
 ```
 
-Passing a borrow to a function across a deleting function call:
+Passing a borrow to a function across a deleting function call requires `Borrow<T>`:
 
 ```cpp
 int test(Borrow<Outer>& outer)
@@ -233,7 +233,7 @@ int test(Borrow<Outer>& outer)
 }
 ```
 
-Using a borrow directly in a deleting scope:
+Using a borrow directly in a deleting scope requires `Borrow<T>`:
 
 ```cpp
 int test(Borrow<Outer>& outer, X* object)
