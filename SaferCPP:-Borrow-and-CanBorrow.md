@@ -1,8 +1,8 @@
 ## Definition of Borrow
-                                                                                                                                                                                                                                                  
-A borrow is a pointer or a reference to an object, or to a piece of an object.
 
-We call a pointer or reference a borrow in the sense that the object loans out the pointer or reference, and the loan expires when the storage backing the pointer or reference goes out of scope.
+A borrow is a pointer or a reference to an object, or a piece of an object.
+
+We say "borrow" in the sense that an object has loaned out the pointer or reference, and the loan will expire when its backing storage goes out of scope.
 
 A borrow is *valid* if its loan has not expired. A borrow is *invalid* if its loan has expired.
 
@@ -71,7 +71,7 @@ scratch.cc:9:22: warning: address of stack memory associated with local variable
 
 ## Interior Destruction
 
-If an object can dynamically destroy an interior piece of itself, then static borrow checking is incomplete:
+If an object can dynamically destroy an inner piece of itself, then static borrow checking is incomplete:
 
 ```cpp
 struct Outer {
@@ -122,6 +122,8 @@ int test(Borrow<Outer>& outer) // Dynamic borrow
     return inner;
 }
 ```
+
+Note that, in `Borrow<T>`, `T` is the _owner_ that originates the loan. A single `Borrow<T>` guards all borrows from a given instance of `T` in the same scope. Nested `Borrow<T>` instances are allowed.
 
 ## Scope of This Document
 
@@ -185,39 +187,58 @@ int test(Outer& outer)
 }
 ```
 
+`Borrow<T>` is not needed more than once in the same scope.
+
+```cpp
+struct Outer : CanBorrow {
+...
+    int* inner() [[clang::lifetimebound]] { return m_inner; }
+    int* inner2() [[clang::lifetimebound]] { return m_inner2; }
+...
+};
+
+int test(Borrow<Outer>& outer)
+{
+    int* inner = outer->inner(); // OK
+    int* inner2 = outer->inner2(); // OK
+    ...
+}
+```
+
 ## Examples Where `Borrow<T>` Is Needed
 
-Assuming the above exceptions do not pertain, `Borrow<T>` is required in all the cases below.
+Assuming the above exceptions do not pertain, `Borrow<T>` is required. 
 
-Using a borrow across a function call:
-
-```cpp
-int test(Borrow<Outer>& outer)
-{
-    int* inner = outer->inner();
-    sideEffect();
-    return *inner;
-}
-```
-
-Passing a borrow to a function call:
+Using a borrow directly across a deleting function call:
 
 ```cpp
 int test(Borrow<Outer>& outer)
 {
     int* inner = outer->inner();
-    use(inner);
+    canDelete();
+    return *inner; // OK
 }
 ```
 
-Using a borrow in a deleting scope:
+Passing a borrow to a function across a deleting function call:
 
 ```cpp
-int test(Borrow<Outer>& outer, std::unique_ptr<X>& object)
+int test(Borrow<Outer>& outer)
 {
     int* inner = outer->inner();
-    object = nullptr;
-    return *inner;
+    canDelete();
+    use(inner); // OK
+}
+```
+
+Using a borrow directly in a deleting scope:
+
+```cpp
+int test(Borrow<Outer>& outer, X* object)
+{
+    int* inner = outer->inner();
+    delete object;
+    return *inner; // OK
 }
 ```
 
