@@ -96,7 +96,7 @@ int test(Outer& outer)
 }
 ```
 
-We need dynamic checking instead. `CanBorrow` advertises an API for dynamic borrow checking, and `Borrow<T>` adopts that API.
+We need dynamic borrow checking instead. `CanBorrow` advertises an API for dynamic borrow checking, and `Borrow<T>` adopts that API.
 
 ```cpp
 struct Outer : CanBorrow {
