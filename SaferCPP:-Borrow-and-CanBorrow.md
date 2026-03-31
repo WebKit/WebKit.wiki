@@ -223,7 +223,7 @@ int test(Borrow<Outer>& outer, std::unique_ptr<X>& object)
 
 ## Examples of How To Use `Borrow<T>`
 
-You can pass a reference to a borrow:
+`Borrow<T>` does not copy/move/assign, so each borrow is pinned to a particular scope on the stack. You can pass a reference to a borrow:
 
 ```cpp
 int test(Borrow<Outer>& outer)
@@ -242,7 +242,7 @@ int test(Outer& outerArg)
 }
 ```
 
-You can use the borrow() helper function:
+Or you can use the borrow() helper function:
 
 ```cpp
 int test(Outer& outer)
