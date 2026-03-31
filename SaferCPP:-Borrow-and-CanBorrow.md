@@ -123,7 +123,7 @@ int test(Borrow<Outer>& outer) // Dynamic borrow
 }
 ```
 
-Note that, in `Borrow<T>`, `T` is the _owner_ that originates the loan. A single `Borrow<T>` guards all borrows from a given instance of `T` in the same scope. Nested `Borrow<T>` instances are allowed.
+Note that, in `Borrow<T>`, `T` is the _owner_ that originates the loan. A single `Borrow<T>` guards all borrows from a given instance of `T` in the same scope. Nested `Borrow<T>` instances are allowed but not required.
 
 ## Scope of This Document
 
