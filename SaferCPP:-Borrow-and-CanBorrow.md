@@ -250,3 +250,13 @@ int test(Outer& outer)
     use(borrow(outer)->inner());
 }
 ```
+
+A guardian `Borrow<T>` protects an explicitly declared raw pointer or reference:
+
+```cpp
+int test(Borrow<Outer>& outer)
+{
+    Outer& rawOuter = outer.get();
+    use(rawOuter->inner());
+}
+```
