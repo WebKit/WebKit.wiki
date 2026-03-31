@@ -132,7 +132,7 @@ This document does not address where / how to require
 
 As with reference counting conformance, we intend to adopt the above manually at first.
 
-This docuent addresses the question: _if_ we have adopted the above, _then_ where do we require `Borrow<T>`?
+This document addresses the question: _if_ we have adopted the above, _then_ where do we require `Borrow<T>`?
 
 ## Examples Where `Borrow<T>` Is Not Needed
 
