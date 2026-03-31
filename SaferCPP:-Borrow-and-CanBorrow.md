@@ -251,7 +251,7 @@ int test(Borrow<Outer>& outer, X* object)
 ```cpp
 int test(Borrow<Outer>& outer)
 {
-    use(outer->inner());
+    use(outer->inner()); // OK
 }
 ```
 
@@ -261,7 +261,7 @@ You can declare a local borrow:
 int test(Outer& outerArg)
 {
     Borrow outer = outerArg;
-    use(outer->inner());
+    use(outer->inner()); // OK
 }
 ```
 
@@ -270,16 +270,16 @@ Or you can use the borrow() helper function:
 ```cpp
 int test(Outer& outer)
 {
-    use(borrow(outer)->inner());
+    use(borrow(outer)->inner()); // OK
 }
 ```
 
-A guardian `Borrow<T>` protects an explicitly declared raw pointer or reference:
+A guardian `Borrow<T>` also protects an explicitly declared raw pointer or reference to `T`:
 
 ```cpp
 int test(Borrow<Outer>& outer)
 {
     Outer& rawOuter = outer.get();
-    use(rawOuter->inner());
+    use(rawOuter->inner()); // OK
 }
 ```
