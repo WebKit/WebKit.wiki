@@ -31,7 +31,7 @@ Swift is supported in these WebKit targets:
 | **bmalloc**         | ✅                | 
 | **wtf**             | ❌                | 
 | **JavaScriptCore**  | ❌                | 
-| **PAL**             | ⚠️                | 
+| **PAL**             | ✅                | 
 | **WebGPU**          | ✅                | 
 | **WebCore**         | ❌                | 
 | **WebKit**          | ✅                | 
@@ -46,7 +46,6 @@ Notes:
 * Targets marked with ❌ require additional configuration to be able to support Swift. Note that they can still be used from within the targets that do support Swift.
 
 * Targets marked with ⚠️ have historically been used to write Swift code in WebKit, but should no longer be used to do so. 
-    * PAL is not properly configured for Swift and has only been used previously because other targets did not support Swift, which is no longer true.
     * WebKitSwift should **never** be used for any new code now that WebKit properly supports Swift code. If a dependency cycle between two Swift modules occurs, WebKitSwift may be used temporarily to avoid the cycle, but a bug should be filed to track properly fixing the cycle and then migrating the code to WebKit proper as soon as possible.
     
 ## Using Swift in WebKit
