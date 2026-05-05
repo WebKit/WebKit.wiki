@@ -1,3 +1,5 @@
+# Guide to Writing API Tests
+
 ## Swift Testing
 
 The [Swift Testing framework](https://developer.apple.com/xcode/swift-testing/) is the modern way to write unit tests. It is currently compatible with all Cocoa platforms in WebKit. See [the Swift Testing API](https://developer.apple.com/documentation/testing) for more documentation.
@@ -31,6 +33,85 @@ Swift Testing tests can be run natively inside Xcode, directly from CLI, or by u
 
 ```sh
 <path-to-TestWebKitAPI> --filter "SuiteNameOrTestName" --pretty
+```
+
+## How do I...?
+
+**Load and wait for some HTML content to load:**
+
+```swift
+let webPage = WebPage()
+
+let html = """
+	<body>
+		<div>Hello, world!</div>
+	</body>
+	"""
+
+try await webPage.load(html: html).wait()
+```
+
+**Evaluate JavaScript:**
+
+For simple, one-off evaluations, use the `WebPage.callJavaScript` API:
+
+```swift
+try await page.callJavaScript("document.body.focus()")
+```
+
+For common, re-usable expressions, add a new expression type to `JavaScriptMessages.swift`:
+
+```swift
+extension JavaScriptMessages {
+	public struct Add: WebPage.JavaScriptExpression {
+		public typealias Output = Int
+
+		public let a: Int
+		public let b: Int
+
+		public static var expression: String {
+			"""
+			return a + b;
+			"""
+		}
+
+		public func encoded() -> [String : Any?] {
+			[
+				"a": a,
+				"b": b,
+			]
+		}
+	}
+}
+```
+
+and then use it:
+
+```swift
+let result = try await page.callJavaScript(JavaScriptMessages.Add(a: 1, b: 2)) // result is typed as an `Int`!
+```
+
+**Create an HTTP Server:**
+
+Use the new `HTTPServer` type designed for Swift:
+
+```swift
+let server = HTTPServer(protocol: .httpsProxy) {
+	Route("/example") {
+		"<script>w = window.open('https://webkit.org/webkit/success')</script>"
+	}
+	Route("/webkit/success") {
+		"Loaded!"
+	}
+}
+
+let page = WebPage()
+
+let result = try await server.run {
+	let destination = address.appendingPathComponent("example")
+	try await page.load(destination).wait()
+	return page.url
+}
 ```
 
 ## Google Tests
