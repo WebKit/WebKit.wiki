@@ -35,6 +35,18 @@ Swift Testing tests can be run natively inside Xcode, directly from CLI, or by u
 <path-to-TestWebKitAPI> --filter "SuiteNameOrTestName" --pretty
 ```
 
+For instance:
+
+```
+$ run-api-tests 'WebPageTests/evaluateJavaScript()'
+```
+
+or:
+
+```
+$ TestWebKitAPI --filter 'WebPageTests/evaluateJavaScript()'
+```
+
 ## How do I...?
 
 **Load and wait for some HTML content to load:**
