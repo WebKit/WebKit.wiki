@@ -38,13 +38,13 @@ Swift Testing tests can be run natively inside Xcode, directly from CLI, or by u
 For instance:
 
 ```
-$ run-api-tests 'WebPageTests/evaluateJavaScript()'
+$ run-api-tests 'WebPageTests/javaScriptEvaluation()'
 ```
 
 or:
 
 ```
-$ TestWebKitAPI --filter 'WebPageTests/evaluateJavaScript()'
+$ TestWebKitAPI --filter 'WebPageTests/javaScriptEvaluation()'
 ```
 
 ## How do I...?
