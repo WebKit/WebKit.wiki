@@ -1,7 +1,3 @@
-# A Swift guide
-
-_This is currently an unofficial draft version of the guide_
-
 ## Table of Contents
 
 * [Overview](#overview)
