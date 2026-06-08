@@ -15,7 +15,7 @@ criteria to help contributors place new content in the correct location.
 |---|---|---|---|
 | **Purpose** | Public-facing project surface | Canonical technical reference | Operational knowledge |
 | **Primary audience** | Web developers, community, external stakeholders | WebKit engineers and integrators | Active contributors |
-| **Content type** | News, project policy, feature and standards status, community resources | Architecture, design documents, stable APIs, contribution overview | Workflows, coding guidelines, port-specific notes, frequently-changing content |
+| **Content type** | News, project policy, feature and standards status, community resources | Architecture, design documents, contribution overview | Workflows, coding guidelines, port-specific notes, frequently-changing content |
 | **Update process** | Pull request + review | Pull request + peer review | Direct edit by trusted contributors |
 | **Stability** | Curated and editorial | Stable and versioned | Living and informal |
 
@@ -30,7 +30,7 @@ in order. Stop at the first affirmative answer.
    → Publish on **webkit.org**
 
 2. **Is the content stable reference material?**
-   Does it describe architecture, design decisions, or stable APIs that
+   Does it describe architecture, design decisions, or contribution overview that
    engineers will cite long-term?
    → Publish on **docs.webkit.org**
 
