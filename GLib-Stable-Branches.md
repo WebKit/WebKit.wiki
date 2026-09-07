@@ -1,6 +1,13 @@
 This is the page for handling WebKitGTK and WPE WebKit stable branches. We should merge nonintrusive patches that improve stability or performance, fix bugs or build issues, etc.
 
-To suggest that a merge request be backported to the current stable branch, apply the label [GLib Suggested Backport](https://github.com/WebKit/WebKit/pulls?q=label%3A%22GLib+Suggested+Backport%22). Stable branch maintainers should remove this label after completing the backport.
+To suggest that a patch could be backported to the a stable branch, apply the corresponding `GLib Suggested Backport - 2.xx` label, where `2.xx` matches the `webkitglib/2.xx` stable branch being targeted. Stable branch maintainers will remove this label after completing the backport.
+
+# 2.54
+
+* Branch: https://github.com/WebKit/WebKit/commits/webkitglib/2.54
+* Branch point: [317695@main](https://commits.webkit.org/317695@main)
+
+* Branch:
 
 # 2.52
 
