@@ -29,7 +29,7 @@ Swift is supported in these WebKit targets:
 | **JavaScriptCore**  | ❌                | 
 | **PAL**             | ✅                | 
 | **WebGPU**          | ✅                | 
-| **WebCore**         | ❌                | 
+| **WebCore**         | ✅                | 
 | **WebKit**          | ✅                | 
 | **WebKitSwift**     | ⚠️                | 
 | **TestWebKitAPI**   | ✅                | 
