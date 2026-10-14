@@ -202,7 +202,7 @@ doAsyncWork([this, protectedThis] {
 
 // Do not keep `this` alive but use it safely.
 doAsyncWork([weakThis = WeakPtr { *this }] {
-    RefPtr protectedThis = weakThis.get();
+    RefPtr protectedThis = weakThis;
     if (!protectedThis)
         return;
     protectedThis->foo();
